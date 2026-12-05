@@ -15,6 +15,14 @@ Temperatures are read through the private `IOHIDEventSystem` API and from the SM
 
 Download the latest `CPUBar-<version>.dmg` from [Releases](https://github.com/mCzolko/CPUBar/releases/latest), open it and drag CPUBar to Applications. The app is signed and notarized by Apple. It needs a Mac with Apple Silicon and macOS 14 or later.
 
+Or with [Homebrew](https://github.com/mCzolko/homebrew-tap):
+
+```sh
+brew tap mczolko/tap
+brew trust mczolko/tap
+brew install --cask cpubar
+```
+
 ## Building
 
 Requires Xcode (Swift 6) and macOS 14 or later.
