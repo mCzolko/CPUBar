@@ -72,8 +72,29 @@ jobs:
           gh release create "$GITHUB_REF_NAME" "build/CPUBar-$VERSION.dmg" \
             --title "CPUBar $VERSION" --generate-notes
 
+      - name: Update Homebrew tap
+        if: github.ref_type == 'tag'
+        env:
+          TAP_DEPLOY_KEY: ${{ secrets.HOMEBREW_TAP_DEPLOY_KEY }}
+        run: |
+          SHA=$(shasum -a 256 "build/CPUBar-$VERSION.dmg" | cut -d ' ' -f 1)
+          echo "$TAP_DEPLOY_KEY" > "$RUNNER_TEMP/tap-deploy-key"
+          chmod 600 "$RUNNER_TEMP/tap-deploy-key"
+          export GIT_SSH_COMMAND="ssh -i $RUNNER_TEMP/tap-deploy-key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+          git clone --depth 1 git@github.com:mCzolko/homebrew-tap.git "$RUNNER_TEMP/tap"
+          cd "$RUNNER_TEMP/tap"
+          sed -i '' -E \
+            -e "s/^  version \".*\"/  version \"$VERSION\"/" \
+            -e "s/^  sha256 \".*\"/  sha256 \"$SHA\"/" \
+            Casks/cpubar.rb
+          git diff
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "cpubar $VERSION"
+          git push
+
       - name: Clean up
         if: always()
         run: |
           security delete-keychain "$RUNNER_TEMP/signing.keychain-db" || true
-          rm -f "$RUNNER_TEMP/notary-key.p8"
+          rm -f "$RUNNER_TEMP/notary-key.p8" "$RUNNER_TEMP/tap-deploy-key"
