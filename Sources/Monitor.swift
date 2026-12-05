@@ -1,0 +1,116 @@
+import AppKit
+import Observation
+import SwiftUI
+
+enum BarDisplay: String, CaseIterable, Identifiable {
+    case both, load, temperature
+    var id: Self { self }
+
+    var title: String {
+        switch self {
+        case .both: "Obojí"
+        case .load: "Vytížení"
+        case .temperature: "Teplota"
+        }
+    }
+}
+
+@MainActor
+@Observable
+final class Monitor {
+    static let interval: Duration = .seconds(2)
+    static let historyLength = 90 // 3 minutes at a 2 s interval
+
+    private(set) var load = CPULoad()
+    private(set) var thermals = Thermals()
+    private(set) var loadHistory: [Double] = []
+    private(set) var temperatureHistory: [Double] = []
+    private(set) var statusImage = NSImage()
+
+    let chipName = CPUInfo.chipName
+    /// Logical CPU indices grouped by core kind, fastest cores first.
+    let coreGroups: [(kind: CoreKind, cores: [Int])]
+
+    var display: BarDisplay {
+        didSet {
+            UserDefaults.standard.set(display.rawValue, forKey: "display")
+            renderStatusImage()
+        }
+    }
+
+    @ObservationIgnored private let sampler = CPULoadSampler()
+    @ObservationIgnored private let thermalReader = ThermalReader()
+
+    init() {
+        display = UserDefaults.standard.string(forKey: "display").flatMap(BarDisplay.init) ?? .both
+        let kinds = CPUInfo.coreKinds()
+        coreGroups = CoreKind.allCases.compactMap { kind in
+            let cores = kinds.filter { $0.value == kind }.keys.sorted()
+            return cores.isEmpty ? nil : (kind, cores)
+        }
+        _ = sampler.sample() // prime the tick counters
+        renderStatusImage()
+        Task { [weak self] in
+            while let self {
+                self.update()
+                try? await Task.sleep(for: Self.interval)
+            }
+        }
+    }
+
+    private func update() {
+        if let load = sampler.sample() {
+            self.load = load
+            loadHistory.appendBounded(load.total * 100, limit: Self.historyLength)
+        }
+        thermals = thermalReader.read()
+        if let temperature = thermals.cpuAverage {
+            temperatureHistory.appendBounded(temperature, limit: Self.historyLength)
+        }
+        renderStatusImage()
+    }
+
+    private func renderStatusImage() {
+        let renderer = ImageRenderer(content: StatusLabel(
+            load: load.total,
+            temperature: thermals.cpuAverage,
+            display: display
+        ))
+        renderer.scale = NSScreen.main?.backingScaleFactor ?? 2
+        guard let image = renderer.nsImage else { return }
+        image.isTemplate = true
+        statusImage = image
+    }
+}
+
+/// The text drawn in the menu bar. Rendered to a template image so its width never jitters.
+private struct StatusLabel: View {
+    let load: Double
+    let temperature: Double?
+    let display: BarDisplay
+
+    var body: some View {
+        HStack(spacing: 3) {
+            Image(systemName: "cpu")
+                .font(.system(size: 13))
+            if display != .temperature {
+                Text("\(Int((load * 100).rounded())) %")
+                    .frame(width: 36, alignment: .trailing)
+            }
+            if display != .load {
+                Text(temperature.map { "\(Int($0.rounded())) °C" } ?? "– °C")
+                    .frame(width: 38, alignment: .trailing)
+            }
+        }
+        .font(.system(size: 12, weight: .medium).monospacedDigit())
+        .foregroundStyle(.black)
+        .frame(height: 18)
+    }
+}
+
+extension Array {
+    mutating func appendBounded(_ element: Element, limit: Int) {
+        append(element)
+        if count > limit { removeFirst(count - limit) }
+    }
+}
