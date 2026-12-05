@@ -11,6 +11,10 @@ A macOS menu bar app that shows CPU load and temperature on Apple Silicon.
 
 Temperatures are read through the private `IOHIDEventSystem` API and from the SMC, without root privileges. Apple doesn't document the `TVA0` and `TAOL` sensors; `TVA0` appears to track the ambient temperature.
 
+## Install
+
+Download the latest `CPUBar-<version>.dmg` from [Releases](https://github.com/mCzolko/CPUBar/releases/latest), open it and drag CPUBar to Applications. The app is signed and notarized by Apple. It needs a Mac with Apple Silicon and macOS 14 or later.
+
 ## Building
 
 Requires Xcode (Swift 6) and macOS 14 or later.
@@ -19,3 +23,7 @@ Requires Xcode (Swift 6) and macOS 14 or later.
 ./build.sh           # builds build/CPUBar.app
 ./build.sh install   # also installs it to ~/Applications and launches it
 ```
+
+## Releasing
+
+Push a tag like `v1.2.0`. The [Release workflow](.github/workflows/release.yml) builds the app, signs it with Developer ID, notarizes it and attaches the DMG to a new GitHub release. Locally, `scripts/release.sh` does the same given the environment variables listed at its top.
