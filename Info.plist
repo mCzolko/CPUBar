@@ -7,7 +7,7 @@
 	<key>CFBundleDisplayName</key>
 	<string>CPUBar</string>
 	<key>CFBundleIdentifier</key>
-	<string>local.cpubar</string>
+	<string>cz.decosoft.cpubar</string>
 	<key>CFBundleExecutable</key>
 	<string>CPUBar</string>
 	<key>CFBundlePackageType</key>
