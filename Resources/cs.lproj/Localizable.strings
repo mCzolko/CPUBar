@@ -1,0 +1,26 @@
+/* Panel */
+"CPU" = "Procesor";
+"%lld cores (%@)" = "%lld jader (%@)";
+"CPU Load" = "Vytížení";
+"User %@ · System %@" = "Uživatel %@ · Systém %@";
+"CPU Temperature" = "Teplota procesoru";
+"Hottest" = "Nejteplejší";
+"Battery" = "Baterie";
+"Time" = "Čas";
+"Value" = "Hodnota";
+"%lld%%" = "%lld %%";
+
+/* Core kinds */
+"Super" = "Super";
+"Performance" = "Výkonná";
+"Efficiency" = "Úsporná";
+"%@ cores: %@" = "%@ jádra: %@";
+
+/* Settings */
+"Menu bar" = "V liště";
+"Show in menu bar" = "V liště zobrazit";
+"Both" = "Obojí";
+"Load" = "Vytížení";
+"Temp" = "Teplota";
+"Launch at login" = "Spouštět po přihlášení";
+"Quit" = "Ukončit";

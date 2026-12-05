@@ -43,7 +43,7 @@ struct PanelView: View {
     private var coreSummary: String {
         let total = monitor.coreGroups.reduce(0) { $0 + $1.cores.count }
         let parts = monitor.coreGroups.map { "\($0.cores.count)\($0.kind.letter)" }
-        return "\(total) cores (\(parts.joined(separator: " + ")))"
+        return String(localized: "\(total) cores (\(parts.joined(separator: " + ")))")
     }
 
     // MARK: Load
@@ -148,13 +148,14 @@ struct PanelView: View {
 // MARK: - Components
 
 private struct SectionHeader: View {
-    let title: String
+    let title: LocalizedStringKey
     let value: String
     let color: Color
 
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(title.uppercased())
+            Text(title)
+                .textCase(.uppercase)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
             Spacer()
@@ -219,7 +220,7 @@ private struct CoreGroupView: View {
                 .font(.system(size: 10))
                 .foregroundStyle(.secondary)
         }
-        .help("\(kind.title) cores: \(values.map { "\(Int(($0 * 100).rounded()))%" }.joined(separator: ", "))")
+        .help("\(kind.title) cores: \(values.map(percent).joined(separator: ", "))")
     }
 }
 
@@ -240,7 +241,7 @@ private struct CoreBar: View {
 }
 
 private struct Metric: View {
-    let title: String
+    let title: LocalizedStringKey
     let value: String
 
     var body: some View {
@@ -253,8 +254,9 @@ private struct Metric: View {
 
 // MARK: - Formatting
 
-private func percent(_ fraction: Double) -> String {
-    "\(Int((fraction * 100).rounded()))%"
+/// "39%" in English, "39 %" in Czech.
+func percent(_ fraction: Double) -> String {
+    String(localized: "\(Int((fraction * 100).rounded()))%")
 }
 
 private func celsius(_ value: Double?) -> String {

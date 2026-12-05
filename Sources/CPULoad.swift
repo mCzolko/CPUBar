@@ -7,9 +7,9 @@ enum CoreKind: Int, CaseIterable {
 
     var title: String {
         switch self {
-        case .superCore: "Super"
-        case .performance: "Performance"
-        case .efficiency: "Efficiency"
+        case .superCore: String(localized: "Super")
+        case .performance: String(localized: "Performance")
+        case .efficiency: String(localized: "Efficiency")
         }
     }
 
@@ -74,7 +74,7 @@ final class CPULoadSampler {
 
 enum CPUInfo {
     static var chipName: String {
-        sysctlString("machdep.cpu.brand_string") ?? "CPU"
+        sysctlString("machdep.cpu.brand_string") ?? String(localized: "CPU")
     }
 
     /// Core kind for each logical CPU, read from the `cluster-type` of the cpu nodes in the IORegistry.

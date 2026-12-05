@@ -8,9 +8,9 @@ enum BarDisplay: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .both: "Both"
-        case .load: "Load"
-        case .temperature: "Temp"
+        case .both: String(localized: "Both")
+        case .load: String(localized: "Load")
+        case .temperature: String(localized: "Temp")
         }
     }
 }
@@ -94,7 +94,7 @@ private struct StatusLabel: View {
             Image(systemName: "cpu")
                 .font(.system(size: 13))
             if display != .temperature {
-                Text("\(Int((load * 100).rounded()))%")
+                Text(percent(load))
                     .frame(width: 36, alignment: .trailing)
             }
             if display != .load {

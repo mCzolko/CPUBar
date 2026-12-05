@@ -7,6 +7,7 @@ APP=build/CPUBar.app
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS"
 cp Info.plist "$APP/Contents/Info.plist"
+cp -R Resources "$APP/Contents/Resources"
 
 swiftc -O -swift-version 6 \
     -target arm64-apple-macos14.0 \
