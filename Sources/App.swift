@@ -43,16 +43,16 @@ struct PanelView: View {
     private var coreSummary: String {
         let total = monitor.coreGroups.reduce(0) { $0 + $1.cores.count }
         let parts = monitor.coreGroups.map { "\($0.cores.count)\($0.kind.letter)" }
-        return "\(total) jader (\(parts.joined(separator: " + ")))"
+        return "\(total) cores (\(parts.joined(separator: " + ")))"
     }
 
     // MARK: Load
 
     private var loadSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            SectionHeader(title: "Vytížení", value: percent(monitor.load.total), color: .accentColor)
+            SectionHeader(title: "CPU Load", value: percent(monitor.load.total), color: .accentColor)
             HistoryChart(values: monitor.loadHistory, domain: 0...100, color: .accentColor)
-            Text("Uživatel \(percent(monitor.load.user)) · Systém \(percent(monitor.load.system))")
+            Text("User \(percent(monitor.load.user)) · System \(percent(monitor.load.system))")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             HStack(alignment: .bottom, spacing: CoreGroupView.groupSpacing) {
@@ -85,14 +85,14 @@ struct PanelView: View {
         let thermals = monitor.thermals
         let color = temperatureColor(thermals.cpuAverage)
         return VStack(alignment: .leading, spacing: 8) {
-            SectionHeader(title: "Teplota procesoru", value: celsius(thermals.cpuAverage), color: color)
+            SectionHeader(title: "CPU Temperature", value: celsius(thermals.cpuAverage), color: color)
             HistoryChart(values: monitor.temperatureHistory, domain: temperatureDomain, color: color)
             HStack(alignment: .top) {
-                Metric(title: "Nejteplejší", value: celsius(thermals.cpuMax))
+                Metric(title: "Hottest", value: celsius(thermals.cpuMax))
                 Spacer(minLength: 4)
                 Metric(title: "SSD", value: celsius(thermals.ssd))
                 Spacer(minLength: 4)
-                Metric(title: "Baterie", value: celsius(thermals.battery))
+                Metric(title: "Battery", value: celsius(thermals.battery))
                 Spacer(minLength: 4)
                 Metric(title: "TVA0", value: celsius(thermals.tva0))
                 Spacer(minLength: 4)
@@ -113,9 +113,9 @@ struct PanelView: View {
     private var settings: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text("V liště")
+                Text("Menu bar")
                 Spacer()
-                Picker("V liště zobrazit", selection: $monitor.display) {
+                Picker("Show in menu bar", selection: $monitor.display) {
                     ForEach(BarDisplay.allCases) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.segmented)
@@ -123,7 +123,7 @@ struct PanelView: View {
                 .fixedSize()
             }
             HStack {
-                Toggle("Spouštět po přihlášení", isOn: $launchAtLogin)
+                Toggle("Launch at login", isOn: $launchAtLogin)
                     .toggleStyle(.checkbox)
                     .onChange(of: launchAtLogin) { _, enabled in
                         do {
@@ -137,7 +137,7 @@ struct PanelView: View {
                         }
                     }
                 Spacer()
-                Button("Ukončit") { NSApplication.shared.terminate(nil) }
+                Button("Quit") { NSApplication.shared.terminate(nil) }
                     .keyboardShortcut("q")
             }
         }
@@ -176,13 +176,13 @@ private struct HistoryChart: View {
         let offset = Monitor.historyLength - values.count
         Chart(Array(values.enumerated()), id: \.offset) { index, value in
             AreaMark(
-                x: .value("Čas", offset + index),
+                x: .value("Time", offset + index),
                 yStart: .value("Min", domain.lowerBound),
-                yEnd: .value("Hodnota", value)
+                yEnd: .value("Value", value)
             )
             .foregroundStyle(color.opacity(0.18))
             .interpolationMethod(.monotone)
-            LineMark(x: .value("Čas", offset + index), y: .value("Hodnota", value))
+            LineMark(x: .value("Time", offset + index), y: .value("Value", value))
                 .foregroundStyle(color)
                 .lineStyle(StrokeStyle(lineWidth: 1.5))
                 .interpolationMethod(.monotone)
@@ -219,7 +219,7 @@ private struct CoreGroupView: View {
                 .font(.system(size: 10))
                 .foregroundStyle(.secondary)
         }
-        .help("\(kind.title) jádra: \(values.map { "\(Int(($0 * 100).rounded())) %" }.joined(separator: ", "))")
+        .help("\(kind.title) cores: \(values.map { "\(Int(($0 * 100).rounded()))%" }.joined(separator: ", "))")
     }
 }
 
@@ -254,7 +254,7 @@ private struct Metric: View {
 // MARK: - Formatting
 
 private func percent(_ fraction: Double) -> String {
-    "\(Int((fraction * 100).rounded())) %"
+    "\(Int((fraction * 100).rounded()))%"
 }
 
 private func celsius(_ value: Double?) -> String {
