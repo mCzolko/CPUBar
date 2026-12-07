@@ -177,8 +177,11 @@ private struct TemperatureSection: View {
 extension Snapshot {
     /// Plausible numbers for the widget gallery and placeholders.
     static var preview: Snapshot {
-        let load = (0..<HistoryChart.length).map { 25 + 15 * sin(Double($0) / 9) + 8 * sin(Double($0) / 2.3) }
-        let temperature = load.map { 45 + $0 * 0.3 }
+        let load: [Double] = (0..<HistoryChart.length).map { index in
+            let x = Double(index)
+            return 25 + 15 * sin(x / 9) + 8 * sin(x / 2.3)
+        }
+        let temperature: [Double] = load.map { 45 + $0 * 0.3 }
         return Snapshot(
             date: .now,
             chipName: "Apple M4 Pro",
