@@ -2,7 +2,7 @@
 
 A macOS menu bar app that shows CPU load and temperature on Apple Silicon.
 
-<img src="docs/screenshot.png" alt="CPUBar panel opened from the menu bar" width="383">
+<img src="docs/screenshot.png" alt="CPUBar panel opened from the menu bar" width="383"> <img src="docs/widget.png" alt="Large CPUBar widget on the desktop" width="304">
 
 - **Menu bar:** CPU load and average die temperature (or just one of them).
 - **Panel:** load and temperature history for the last 3 minutes, per-core load grouped by core type (Super / Performance / Efficiency), and other temperatures: the hottest spot on the die, SSD, battery, and the `TVA0` and `TAOL` SMC sensors.
