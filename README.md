@@ -6,6 +6,7 @@ A macOS menu bar app that shows CPU load and temperature on Apple Silicon.
 
 - **Menu bar:** CPU load and average die temperature (or just one of them).
 - **Panel:** load and temperature history for the last 3 minutes, per-core load grouped by core type (Super / Performance / Efficiency), and other temperatures: the hottest spot on the die, SSD, battery, and the `TVA0` and `TAOL` SMC sensors.
+- **Desktop widget** in three sizes: load and temperature with their history, fed by the running app every 2 seconds. Add it via right-click on the desktop → Edit Widgets.
 - Optional launch at login.
 - English and Czech UI, following the system language.
 
@@ -28,7 +29,7 @@ brew install --cask cpubar
 Requires Xcode (Swift 6) and macOS 14 or later.
 
 ```sh
-./build.sh           # builds build/CPUBar.app
+./build.sh           # builds build/CPUBar.app, including the widget extension
 ./build.sh install   # also installs it to ~/Applications and launches it
 ```
 

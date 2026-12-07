@@ -24,3 +24,8 @@
 "Temp" = "Teplota";
 "Launch at login" = "Spouštět po přihlášení";
 "Quit" = "Ukončit";
+
+/* Widget */
+"CPU load and temperature." = "Vytížení a teplota procesoru.";
+"Updated %@ ago" = "Aktualizováno před %@";
+"Open CPUBar to see CPU load and temperature." = "Spusťte CPUBar, aby se tu zobrazilo vytížení a teplota procesoru.";

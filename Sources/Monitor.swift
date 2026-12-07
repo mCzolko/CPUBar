@@ -19,7 +19,7 @@ enum BarDisplay: String, CaseIterable, Identifiable {
 @Observable
 final class Monitor {
     static let interval: Duration = .seconds(2)
-    static let historyLength = 90 // 3 minutes at a 2 s interval
+    static let historyLength = HistoryChart.length
 
     private(set) var load = CPULoad()
     private(set) var thermals = Thermals()
@@ -40,6 +40,7 @@ final class Monitor {
 
     @ObservationIgnored private let sampler = CPULoadSampler()
     @ObservationIgnored private let thermalReader = ThermalReader()
+    @ObservationIgnored private let widgetFeed = WidgetFeed()
 
     init() {
         display = UserDefaults.standard.string(forKey: "display").flatMap(BarDisplay.init) ?? .both
@@ -68,6 +69,23 @@ final class Monitor {
             temperatureHistory.appendBounded(temperature, limit: Self.historyLength)
         }
         renderStatusImage()
+        widgetFeed.publish(snapshot)
+    }
+
+    private var snapshot: Snapshot {
+        Snapshot(
+            date: .now,
+            chipName: chipName,
+            load: load.total,
+            user: load.user,
+            system: load.system,
+            temperature: thermals.cpuAverage,
+            hottest: thermals.cpuMax,
+            ssd: thermals.ssd,
+            battery: thermals.battery,
+            loadHistory: loadHistory,
+            temperatureHistory: temperatureHistory
+        )
     }
 
     private func renderStatusImage() {

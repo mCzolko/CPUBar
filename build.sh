@@ -1,5 +1,6 @@
 #!/bin/zsh
-# Builds CPUBar.app into ./build. Pass "install" to copy it to ~/Applications and launch it.
+# Builds CPUBar.app (with its widget extension) into ./build. Pass "install" to copy it to
+# ~/Applications and launch it.
 #
 # Optional environment:
 #   VERSION        sets CFBundleShortVersionString (e.g. 1.2.0)
@@ -8,26 +9,43 @@ set -euo pipefail
 cd "${0:A:h}"
 
 APP=build/CPUBar.app
+WIDGET=$APP/Contents/PlugIns/CPUBarWidget.appex
 rm -rf "$APP"
-mkdir -p "$APP/Contents/MacOS"
+mkdir -p "$APP/Contents/MacOS" "$WIDGET/Contents/MacOS"
 cp Info.plist "$APP/Contents/Info.plist"
+cp Sources/Widget/Info.plist "$WIDGET/Contents/Info.plist"
 if [[ -n "${VERSION:-}" ]]; then
-    /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VERSION" "$APP/Contents/Info.plist"
+    for plist in "$APP/Contents/Info.plist" "$WIDGET/Contents/Info.plist"; do
+        /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VERSION" "$plist"
+    done
 fi
 cp -R Resources "$APP/Contents/Resources"
+cp -R Resources "$WIDGET/Contents/Resources"
 
 swiftc -O -swift-version 6 \
     -target arm64-apple-macos14.0 \
     -import-objc-header Sources/HID.h \
     -framework IOKit \
-    Sources/*.swift \
+    Sources/*.swift Sources/Shared/*.swift \
     -o "$APP/Contents/MacOS/CPUBar"
 
-if [[ -n "${SIGN_IDENTITY:-}" ]]; then
-    codesign --force --options runtime --timestamp --sign "$SIGN_IDENTITY" "$APP"
-else
-    codesign --force --sign - "$APP"
-fi
+swiftc -O -swift-version 6 \
+    -target arm64-apple-macos14.0 \
+    -parse-as-library -application-extension \
+    -Xlinker -e -Xlinker _NSExtensionMain \
+    Sources/Widget/*.swift Sources/Shared/*.swift \
+    -o "$WIDGET/Contents/MacOS/CPUBarWidget"
+
+# Sign the extension before the app that contains it, each with its own entitlements.
+sign() {
+    if [[ -n "${SIGN_IDENTITY:-}" ]]; then
+        codesign --force --options runtime --timestamp --sign "$SIGN_IDENTITY" --entitlements "$2" "$1"
+    else
+        codesign --force --sign - --entitlements "$2" "$1"
+    fi
+}
+sign "$WIDGET" Sources/Widget/CPUBarWidget.entitlements
+sign "$APP" CPUBar.entitlements
 echo "Built $APP"
 
 if [[ "${1:-}" == "install" ]]; then
