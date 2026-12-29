@@ -35,4 +35,6 @@ Requires Xcode (Swift 6) and macOS 14 or later.
 
 ## Releasing
 
-Push a tag like `v1.2.0`. The [Release workflow](.github/workflows/release.yml) builds the app, signs it with Developer ID, notarizes it and attaches the DMG to a new GitHub release. Locally, `scripts/release.sh` does the same given the environment variables listed at its top.
+Push a tag like `v1.2.0`. The [Release workflow](.github/workflows/release.yml) builds the app, signs it with Developer ID, notarizes it and attaches the DMG to a new GitHub release. Locally, `scripts/release.sh` builds the same DMG given the environment variables listed at its top.
+
+When GitHub has no macOS runner free, cancel the workflow run and publish the pushed tag from a Mac with the signing files instead: `scripts/publish.sh 1.2.0`.
