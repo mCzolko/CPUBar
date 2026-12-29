@@ -10,6 +10,19 @@
 "Value" = "Hodnota";
 "%lld%%" = "%lld %%";
 
+/* Other Macs */
+"This Mac" = "Tento Mac";
+"Other Macs" = "Ostatní Macy";
+"Create Key" = "Vytvořit klíč";
+"Copy Key" = "Kopírovat klíč";
+"Turn Off" = "Vypnout";
+"Create a key and paste it in CPUBar on the other Mac." = "Vytvořte klíč a vložte ho v CPUBaru na druhém Macu.";
+"Key copied. Paste it in CPUBar on the other Mac." = "Klíč je zkopírovaný. Vložte ho v CPUBaru na druhém Macu.";
+"There's no CPUBar key in the clipboard." = "Ve schránce není klíč CPUBaru.";
+"The key couldn't be saved." = "Klíč se nepodařilo uložit.";
+"No other Mac found on this network yet." = "V této síti se zatím žádný další Mac nenašel.";
+"Allow CPUBar in System Settings → Privacy & Security → Local Network." = "Povolte CPUBar v Nastavení systému → Soukromí a zabezpečení → Místní síť.";
+
 /* Core kinds */
 "Super" = "Super";
 "Performance" = "Výkonná";

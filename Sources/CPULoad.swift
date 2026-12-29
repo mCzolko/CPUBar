@@ -2,7 +2,7 @@ import Darwin
 import Foundation
 import IOKit
 
-enum CoreKind: Int, CaseIterable {
+enum CoreKind: Int, CaseIterable, Codable {
     case superCore, performance, efficiency
 
     var title: String {
@@ -22,7 +22,7 @@ enum CoreKind: Int, CaseIterable {
     }
 }
 
-struct CPULoad {
+struct CPULoad: Codable {
     var total: Double = 0
     var user: Double = 0
     var system: Double = 0

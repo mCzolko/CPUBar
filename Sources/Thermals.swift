@@ -1,6 +1,6 @@
 import Foundation
 
-struct Thermals {
+struct Thermals: Codable {
     var cpuAverage: Double?
     var cpuMax: Double?
     var ssd: Double?

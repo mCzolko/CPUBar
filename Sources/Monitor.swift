@@ -1,6 +1,7 @@
 import AppKit
 import Observation
 import SwiftUI
+import SystemConfiguration
 
 enum BarDisplay: String, CaseIterable, Identifiable {
     case both, load, temperature
@@ -27,9 +28,11 @@ final class Monitor {
     private(set) var temperatureHistory: [Double] = []
     private(set) var statusImage = NSImage()
 
-    let chipName = CPUInfo.chipName
-    /// Logical CPU indices grouped by core kind, fastest cores first.
-    let coreGroups: [(kind: CoreKind, cores: [Int])]
+    let nearby = NearbyMacs()
+
+    @ObservationIgnored private let computerName = SCDynamicStoreCopyComputerName(nil, nil) as String? ?? "Mac"
+    @ObservationIgnored private let chipName = CPUInfo.chipName
+    @ObservationIgnored private let coreGroups: [Reading.CoreGroup]
 
     var display: BarDisplay {
         didSet {
@@ -47,7 +50,7 @@ final class Monitor {
         let kinds = CPUInfo.coreKinds()
         coreGroups = CoreKind.allCases.compactMap { kind in
             let cores = kinds.filter { $0.value == kind }.keys.sorted()
-            return cores.isEmpty ? nil : (kind, cores)
+            return cores.isEmpty ? nil : Reading.CoreGroup(kind: kind, cores: cores)
         }
         _ = sampler.sample() // prime the tick counters
         renderStatusImage()
@@ -70,6 +73,19 @@ final class Monitor {
         }
         renderStatusImage()
         widgetFeed.publish(snapshot)
+        nearby.publish(reading)
+    }
+
+    var reading: Reading {
+        Reading(
+            computerName: computerName,
+            chipName: chipName,
+            coreGroups: coreGroups,
+            load: load,
+            thermals: thermals,
+            loadHistory: loadHistory,
+            temperatureHistory: temperatureHistory
+        )
     }
 
     private var snapshot: Snapshot {

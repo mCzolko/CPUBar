@@ -27,6 +27,12 @@
 	<string>14.0</string>
 	<key>LSUIElement</key>
 	<true/>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_cpubar._tcp</string>
+	</array>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>CPUBar finds your other Macs on the local network to show their CPU load and temperature.</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
 </dict>
